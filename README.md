@@ -1,11 +1,11 @@
 # 🎓 Training Center Management System
 
-A console-based Java application for managing a training center: **students**, **trainers**, and **courses**. The project is a clean demonstration of core **Object-Oriented Programming** concepts: abstraction, inheritance, interfaces, polymorphism, encapsulation, and aggregation.
+A console-based Java application for managing a training center: **students**, **trainers**, and **courses**. The project demonstrates core **Object-Oriented Programming** concepts: abstraction, inheritance, interfaces, polymorphism, encapsulation, and aggregation.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Java](https://img.shields.io/badge/Java-8%2B-orange?logo=openjdk&logoColor=white)
 ![Type](https://img.shields.io/badge/Type-Console%20App-blue)
 ![OOP](https://img.shields.io/badge/Concepts-OOP-green)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
 ---
 
@@ -13,7 +13,7 @@ A console-based Java application for managing a training center: **students**, *
 
 - [Features](#-features)
 - [OOP Concepts Demonstrated](#-oop-concepts-demonstrated)
-- [Class Diagram](#-class-diagram)
+- [Diagrams](#-diagrams)
 - [Project Structure](#-project-structure)
 - [Getting Started](#-getting-started)
 - [Usage](#-usage)
@@ -21,6 +21,7 @@ A console-based Java application for managing a training center: **students**, *
 - [Input Validation](#-input-validation)
 - [Known Limitations](#-known-limitations)
 - [Roadmap](#-roadmap)
+- [Author](#-author)
 - [Contributing](#-contributing)
 - [License](#-license)
 
@@ -35,7 +36,7 @@ A console-based Java application for managing a training center: **students**, *
 - **Calculate and display a trainer's salary** (hourly rate × working hours)
 - **Assign a trainer to a course** by trainer ID
 - Age validation (must be greater than 0)
-- Menu-driven console interface with error handling for invalid input
+- Menu-driven console interface with handling for invalid input
 
 ---
 
@@ -47,16 +48,18 @@ A console-based Java application for managing a training center: **students**, *
 | **Inheritance** | `Student` and `Trainer` extend `Person` |
 | **Interface** | `Payable` declares `calculateSalary()`, implemented by `Trainer` |
 | **Polymorphism** | `displayInfo()` is overridden in `Student` and `Trainer` |
-| **Encapsulation** | All fields are private, with getters and setters |
+| **Encapsulation** | All fields are private, accessed through getters and setters |
 | **Aggregation** | `Course` holds a reference to a `Trainer` |
 | **Constructor overloading** | Default, parameterized, and **copy constructors** in `Student` |
 | **Method overloading** | `TrainingCenter.addStudent(...)` accepts either a `Student` object or raw values |
 | **Static members** | `Student.studentCount` tracks the number of created students |
-| **Overriding `equals()` / `toString()`** | `Student` compares by ID; all entities have readable `toString()` output |
+| **Overriding `equals()` / `toString()`** | `Student` compares by ID; all entities provide readable `toString()` output |
 
 ---
 
-## 🗂 Class Diagram
+## 📊 Diagrams
+
+### Class diagram
 
 ```mermaid
 classDiagram
@@ -76,6 +79,7 @@ classDiagram
         -static int studentCount
         +displayInfo() void
         +equals(Object) boolean
+        +toString() String
     }
     class Trainer {
         -String specialization
@@ -83,17 +87,30 @@ classDiagram
         -int workingHours
         +calculateSalary() double
         +displayInfo() void
+        +toString() String
     }
     class Course {
         -String courseId
         -String courseName
         -int duration
         -Trainer trainer
+        +toString() String
     }
     class TrainingCenter {
         -ArrayList~Student~ students
         -ArrayList~Trainer~ trainers
         -ArrayList~Course~ courses
+        +addStudent() void
+        +addTrainer() void
+        +addCourse() void
+        +searchStudent(id) Student
+        +searchTrainer(id) Trainer
+        +compareStudents(id1, id2) void
+        +displayTrainerSalary(id) void
+    }
+    class Main {
+        +main(String[] args)$ void
+        +readValidAge(Scanner)$ int
     }
 
     Person <|-- Student
@@ -103,6 +120,19 @@ classDiagram
     TrainingCenter o-- Student
     TrainingCenter o-- Trainer
     TrainingCenter o-- Course
+    Main --> TrainingCenter : uses
+```
+
+### Add-course flow
+
+```mermaid
+flowchart TD
+    A([Choose 3: Add Course]) --> B[Enter course ID, name, duration]
+    B --> C[Enter trainer ID]
+    C --> D{Trainer exists?}
+    D -- Yes --> E[Create Course linked to Trainer]
+    E --> F[Add to courses list]
+    D -- No --> G[/Trainer not found/]
 ```
 
 ---
@@ -111,14 +141,17 @@ classDiagram
 
 ```
 .
-└── main/
-    ├── Main.java            # Entry point: console menu and input handling
-    ├── TrainingCenter.java  # Core logic: add, display, search, compare
-    ├── Person.java          # Abstract base class
-    ├── Student.java         # Student entity
-    ├── Trainer.java         # Trainer entity (implements Payable)
-    ├── Course.java          # Course entity (aggregates a Trainer)
-    └── Payable.java         # Interface for salary calculation
+├── LICENSE
+├── README.md
+└── src/
+    └── main/
+        ├── Main.java            # Entry point: console menu and input handling
+        ├── TrainingCenter.java  # Core logic: add, display, search, compare
+        ├── Person.java          # Abstract base class
+        ├── Student.java         # Student entity
+        ├── Trainer.java         # Trainer entity (implements Payable)
+        ├── Course.java          # Course entity (aggregates a Trainer)
+        └── Payable.java         # Interface for salary calculation
 ```
 
 ---
@@ -132,7 +165,7 @@ classDiagram
 ### Compile
 
 ```bash
-javac -d out main/*.java
+javac -d out src/main/*.java
 ```
 
 ### Run
@@ -190,10 +223,10 @@ For example, a rate of 25.5 and 40 working hours gives a salary of **1020.0**.
 
 ## ✅ Input Validation
 
-- Age must be greater than 0 (re-prompts until valid)
-- Non-numeric input in numeric fields is caught and the user is asked to try again
+- Age must be greater than 0 (the program re-prompts until valid)
+- Non-numeric input in menu and numeric fields is caught and the user is asked to try again
 - Courses can only be created with an existing trainer ID
-- Search and compare operations report clearly when an ID is not found
+- Search and compare operations report when an ID is not found
 
 ---
 
@@ -217,6 +250,12 @@ For example, a rate of 25.5 and 40 working hours gives a salary of **1020.0**.
 
 ---
 
+## 👩‍💻 Author
+
+**Dunia Alleddawi**
+
+---
+
 ## 🤝 Contributing
 
 1. Fork the repository
@@ -233,4 +272,4 @@ This project is licensed under the [MIT License](LICENSE).
 
 ---
 
-<p align="center">Made with ☕ and Java</p>
+<p align="center">Made with ☕ and Java by Dunia Alleddawi</p>
